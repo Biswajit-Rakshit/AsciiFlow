@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AsciiFlow | Video to ASCII Converter</title>
+    <!-- Load Tailwind CSS for responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: JetBrains Mono for crisp ASCII rendering and Inter for UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-zinc-950 text-zinc-100">
+
+    <!-- Header & Control Bar -->
+    <header class="w-full border-b border-zinc-800 bg-zinc-900/80 backdrop-blur-md sticky top-0 z-20 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+            <!-- Brand / Status -->
+            <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" id="status-dot"></div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">Ascii<span class="text-emerald-400">Flow</span></h1>
+                </div>
+                <span id="status-badge" class="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">
+                    Ready
+                </span>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full lg:w-auto">
+                <!-- Play / Pause Toggle -->
+                <button id="play-pause-btn" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors shadow-sm cursor-pointer">
+                    Pause
+                </button>
+
+                <!-- File Fallback Picker (useful if opened via file:// without a local server) -->
+                <label class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-sm font-medium transition-colors cursor-pointer">
+                    <span>Load Video</span>
+                    <input type="file" id="file-input" accept="video/*" class="hidden">
+                </label>
+
+                <!-- Resolution Slider -->
+                <div class="flex items-center gap-2 bg-zinc-800/70 px-3 py-1.5 rounded-lg border border-zinc-700/80">
+                    <label for="resolution" class="text-xs text-zinc-400 font-medium">Width</label>
+                    <input type="range" id="resolution" min="40" max="160" value="100" step="2" class="w-20 sm:w-24 accent-emerald-500 cursor-pointer">
+                    <span id="resolution-val" class="text-xs font-mono text-zinc-300 w-7 text-right">100</span>
+                </div>
+
+                <!-- Color Mode Toggle -->
+                <div class="flex items-center bg-zinc-800 p-0.5 rounded-lg border border-zinc-700" role="group" aria-label="Color Mode">
+                    <button id="mode-color-btn" class="px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors bg-emerald-600 text-white cursor-pointer">
+                        Full Color
+                    </button>
+                    <button id="mode-bw-btn" class="px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors text-zinc-400 hover:text-zinc-200 cursor-pointer">
+                        B&amp;W
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main ASCII Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center p-2 sm:p-6 overflow-hidden relative">
+        <!-- Upload Pop-up Modal (shown when no clip.mp4 is found or user needs to pick a video) -->
+        <div id="upload-modal" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+            <div class="w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center shadow-2xl">
+                <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                </div>
+                <h2 class="text-lg font-semibold text-white mb-1">Upload a Video</h2>
+                <p class="text-sm text-zinc-400 mb-5">
+                    Select any video from your device to convert it into looping ASCII art. Everything runs locally in your browser.
+                </p>
+                <div class="flex items-center justify-center gap-3">
+                    <label for="file-input" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors shadow-sm cursor-pointer">
+                        Choose Video File
+                    </label>
+                    <button id="close-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 text-sm font-medium transition-colors cursor-pointer">
+                        Dismiss
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASCII Output Container -->
+        <div class="w-full max-w-full flex items-center justify-center overflow-auto bg-black rounded-2xl border border-zinc-800/90 shadow-2xl p-2 sm:p-4 min-h-[50vh]">
+            <pre id="ascii-output" class="text-white text-[6px] sm:text-[8px] md:text-[10px] lg:text-[11px]">Select a video to start...</pre>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-zinc-800/80 bg-zinc-950 px-4 py-3 text-center text-xs text-zinc-500">
+        &copy; 2026 Biswajit Rakshit &amp; Gemini. All rights reserved.
+    </footer>
+
+    <!-- Hidden Video & Processing Canvas -->
+    <!-- muted, autoplay, loop, playsinline ensures non-stop playback across modern browsers -->
+    <video id="source-video" src="clip.mp4" autoplay loop muted playsinline class="hidden"></video>
+    <canvas id="processing-canvas" class="hidden"></canvas>
+
+    <!-- External Script -->
+    <script src="script.js"></script>
+</body>
+</html>
