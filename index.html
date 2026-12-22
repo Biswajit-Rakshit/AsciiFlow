@@ -45,7 +45,7 @@
                 <!-- Resolution Slider -->
                 <div class="flex items-center gap-2 bg-zinc-800/70 px-3 py-1.5 rounded-lg border border-zinc-700/80">
                     <label for="resolution" class="text-xs text-zinc-400 font-medium">Width</label>
-                    <input type="range" id="resolution" min="40" max="160" value="100" step="2" class="w-20 sm:w-24 accent-emerald-500 cursor-pointer">
+                    <input type="range" id="resolution" min="50" max="200" value="100" step="1" class="w-20 sm:w-24 accent-emerald-500 cursor-pointer">
                     <span id="resolution-val" class="text-xs font-mono text-zinc-300 w-7 text-right">100</span>
                 </div>
 
@@ -88,8 +88,10 @@
         </div>
 
         <!-- ASCII Output Container -->
-        <div class="w-full max-w-full flex items-center justify-center overflow-auto bg-black rounded-2xl border border-zinc-800/90 shadow-2xl p-2 sm:p-4 min-h-[50vh]">
-            <pre id="ascii-output" class="text-white text-[6px] sm:text-[8px] md:text-[10px] lg:text-[11px]">Select a video to start...</pre>
+        <div class="w-full max-w-full flex items-center justify-center overflow-hidden bg-black rounded-2xl border border-zinc-800/90 shadow-2xl p-3 sm:p-6 min-h-[70vh] sm:min-h-[80vh]">
+            <div id="ascii-wrapper" class="w-full h-full overflow-auto">
+                <pre id="ascii-output" class="text-white text-[5px] sm:text-[7px] md:text-[9px] lg:text-[10px] min-w-0 min-h-0">Select a video to start...</pre>
+            </div>
         </div>
     </main>
 

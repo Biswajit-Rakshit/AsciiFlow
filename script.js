@@ -14,14 +14,16 @@
     const statusDot = document.getElementById('status-dot');
     const uploadModal = document.getElementById('upload-modal');
     const closeModalBtn = document.getElementById('close-modal-btn');
-    // Compact, structured ASCII ramp for crisp, non-scattered black & white silhouettes
-    // Matches the dense diagonal/vertical bar look in the reference image
-    const DENSITY = " .-=+\\/||#@";
+    // Expanded density ramp (3x original) — used for both Color and B&W modes
+    const DENSITY = " .'`^\",:;Il!i~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
 
     // App State
-    let asciiWidth = parseInt(resolutionSlider.value, 10);
+    const SCALE_FACTOR = 1.4; // 1 unit in UI = 1.4px actual width
+    let asciiWidth = Math.floor(parseInt(resolutionSlider.value, 10) * SCALE_FACTOR);
     let colorMode = 'color';
     let animationFrameId = null;
+    let lastRenderTime = 0;
+    const RENDER_THROTTLE_MS = 33; // ~30fps cap to prevent DOM thrashing
 
     /**
      * Updates the UI status indicator.
@@ -60,8 +62,18 @@
 
     /**
      * Renders the current video frame onto the hidden canvas and converts pixels to ASCII.
+     * Throttled to ~30fps to prevent DOM thrashing and flickering.
      */
     function renderFrame() {
+        const now = performance.now();
+
+        // Throttle render rate to prevent DOM thrashing
+        if (now - lastRenderTime < RENDER_THROTTLE_MS) {
+            animationFrameId = requestAnimationFrame(renderFrame);
+            return;
+        }
+        lastRenderTime = now;
+
         if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
             // Maintain aspect ratio, accounting for monospace character height being taller than width (~0.55 factor)
             const aspectRatio = video.videoHeight / video.videoWidth;
@@ -82,43 +94,43 @@
                 const maxIdx = DENSITY.length - 1;
 
                 if (colorMode === 'color') {
-                    let htmlOutput = '';
+                    const rows = [];
                     for (let y = 0; y < height; y++) {
+                        const row = [];
                         for (let x = 0; x < width; x++) {
                             const i = (y * width + x) * 4;
                             const r = pixels[i];
                             const g = pixels[i + 1];
                             const b = pixels[i + 2];
 
-                            // Perceived brightness with slight contrast boost for cleaner shapes
                             let brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
                             brightness = Math.min(1, Math.max(0, (brightness - 0.5) * 1.25 + 0.5));
 
                             const char = DENSITY[Math.floor(brightness * maxIdx)];
                             const safeChar = char === ' ' ? '&nbsp;' : char;
-                            htmlOutput += `<span style="color:rgb(${r},${g},${b})">${safeChar}</span>`;
+                            row.push(`<span style="color:rgb(${r},${g},${b})">${safeChar}</span>`);
                         }
-                        htmlOutput += '\n';
+                        rows.push(row.join(''));
                     }
-                    asciiOutput.innerHTML = htmlOutput;
+                    asciiOutput.innerHTML = rows.join('\n');
                 } else {
-                    let textOutput = '';
+                    const rows = [];
                     for (let y = 0; y < height; y++) {
+                        const row = [];
                         for (let x = 0; x < width; x++) {
                             const i = (y * width + x) * 4;
                             const r = pixels[i];
                             const g = pixels[i + 1];
                             const b = pixels[i + 2];
 
-                            // Perceived brightness with slight contrast boost for cleaner shapes
                             let brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
                             brightness = Math.min(1, Math.max(0, (brightness - 0.5) * 1.25 + 0.5));
 
-                            textOutput += DENSITY[Math.floor(brightness * maxIdx)];
+                            row.push(DENSITY[Math.floor(brightness * maxIdx)]);
                         }
-                        textOutput += '\n';
+                        rows.push(row.join(''));
                     }
-                    asciiOutput.textContent = textOutput;
+                    asciiOutput.textContent = rows.join('\n');
                 }
 
                 // Hide upload modal if rendering succeeds
@@ -159,14 +171,19 @@
             startPlayback();
         } else {
             video.pause();
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
             playPauseBtn.textContent = 'Play';
             setStatus('Paused', 'warn');
         }
     });
 
     resolutionSlider.addEventListener('input', (e) => {
-        asciiWidth = parseInt(e.target.value, 10);
-        resolutionVal.textContent = asciiWidth;
+        const val = parseInt(e.target.value, 10);
+        asciiWidth = Math.floor(val * SCALE_FACTOR);
+        resolutionVal.textContent = val;
     });
 
     modeColorBtn.addEventListener('click', () => {
@@ -196,9 +213,15 @@
     });
 
     // Video lifecycle events
+    let playbackStarted = false;
+
     video.addEventListener('canplay', () => {
         setStatus('Playing (Loop)', 'ok');
         uploadModal.classList.add('hidden');
+        if (!playbackStarted) {
+            playbackStarted = true;
+            startPlayback();
+        }
     });
 
     // Silently prompt the user to upload a video if clip.mp4 is not present
@@ -213,9 +236,24 @@
         video.play();
     });
 
-    // Initialize on window load
+    // Initialize on window load (fallback if canplay already fired)
     window.addEventListener('load', () => {
         updateColorStyle();
-        startPlayback();
+        // Try to play immediately - if autoplay is blocked, user can click Play button
+        if (video.readyState >= 2 && !playbackStarted) {
+            playbackStarted = true;
+            startPlayback();
+        } else if (!playbackStarted) {
+            // Video not ready yet, wait for canplay
+            setStatus('Loading...', 'warn');
+        }
     });
+
+    // Ensure play works on user interaction (required by some browsers)
+    document.addEventListener('click', () => {
+        if (!playbackStarted && video.readyState >= 2) {
+            playbackStarted = true;
+            startPlayback();
+        }
+    }, { once: true });
 })();
