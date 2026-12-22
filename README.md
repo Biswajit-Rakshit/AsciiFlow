@@ -2,15 +2,17 @@
 
 A sleek, responsive web application that converts any video into real-time looping ASCII art entirely in your browser using HTML5 Canvas, JavaScript, and Tailwind CSS.
 
+Built by [Biswajit Rakshit](https://github.com/biswajitrakshit).
+
 ---
 
 ## Features
 
-- **Real-Time Video to ASCII Conversion**: Dynamically renders video frames into ASCII characters using a customized density ramp (` .-=+\\/||#@`).
+- **Real-Time Video to ASCII Conversion**: Dynamically renders video frames into ASCII characters using an expanded 64-character density ramp for rich detail.
 - **Dual Color Modes**:
   - **Full Color Mode**: Preserves original pixel RGB color information while rendering ASCII characters.
   - **Black & White (B&W) Mode**: Clean monochrome text rendering.
-- **Adjustable Resolution**: Interactive width slider (40 to 160 columns) to balance retro aesthetic and fine detail.
+- **Adjustable Resolution**: Interactive width slider (40% to 192%) to balance retro aesthetic and fine detail.
 - **Custom Video Support**: Load any local video file via drag-and-drop or file picker, with fallback modal support for missing files or restrictive CORS environments.
 - **Responsive & Modern UI**: Built with Tailwind CSS, custom dark-mode scrollbars, Google Fonts (*Inter* and *JetBrains Mono*), and responsive layouts.
 
@@ -55,4 +57,4 @@ You only need a modern web browser (Chrome, Firefox, Safari, Edge) that supports
 
 ## License
 
-&copy; 2026 Biswajit Rakshit &amp; Gemini. All rights reserved.
+&copy; 2026 Biswajit Rakshit. All rights reserved.
