@@ -18,8 +18,8 @@
     const DENSITY = " .'`^\",:;Il!i~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
 
     // App State
-    const SCALE_FACTOR = 1.4; // 1 unit in UI = 1.4px actual width
-    let asciiWidth = Math.floor(parseInt(resolutionSlider.value, 10) * SCALE_FACTOR);
+    const ASCII_WIDTH_AT_100 = 187.5;
+    let asciiWidth = Math.floor(parseInt(resolutionSlider.value, 10) * ASCII_WIDTH_AT_100 / 100);
     let colorMode = 'color';
     let animationFrameId = null;
     let lastRenderTime = 0;
@@ -126,11 +126,14 @@
                             let brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
                             brightness = Math.min(1, Math.max(0, (brightness - 0.5) * 1.25 + 0.5));
 
-                            row.push(DENSITY[Math.floor(brightness * maxIdx)]);
+                            const gray = Math.round(brightness * 255);
+                            const char = DENSITY[Math.floor(brightness * maxIdx)];
+                            const safeChar = char === ' ' ? '&nbsp;' : char === '&' ? '&amp;' : char;
+                            row.push(`<span style="color:rgb(${gray},${gray},${gray})">${safeChar}</span>`);
                         }
                         rows.push(row.join(''));
                     }
-                    asciiOutput.textContent = rows.join('\n');
+                    asciiOutput.innerHTML = rows.join('\n');
                 }
 
                 // Hide upload modal if rendering succeeds
@@ -182,8 +185,8 @@
 
     resolutionSlider.addEventListener('input', (e) => {
         const val = parseInt(e.target.value, 10);
-        asciiWidth = Math.floor(val * SCALE_FACTOR);
-        resolutionVal.textContent = val;
+        asciiWidth = Math.floor(val * ASCII_WIDTH_AT_100 / 100);
+        resolutionVal.textContent = `${val}%`;
     });
 
     modeColorBtn.addEventListener('click', () => {
